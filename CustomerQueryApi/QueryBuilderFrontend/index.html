@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite OData Query Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --glass: rgba(30, 41, 59, 0.7);
+            --accent: #06b6d4;
+            --glow: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.1) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, var(--accent), var(--glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .builder-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+
+        .selector-pane {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        h3 {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .field-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .field-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .field-item input {
+            accent-color: var(--accent);
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .results-pane {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .url-preview {
+            background: #000;
+            padding: 1rem;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            border: 1px dashed var(--glow);
+            color: var(--accent);
+            word-break: break-all;
+            min-height: 50px;
+        }
+
+        .btn-fetch {
+            background: linear-gradient(135deg, var(--accent), var(--glow));
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-fetch:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .data-display {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        pre {
+            font-size: 0.9rem;
+            color: #10b981;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="app">
+        <h1>Elite Custom Query Builder</h1>
+        <p class="subtitle">Select fields to build your dynamic OData query in real-time.</p>
+
+        <div class="builder-grid">
+            <div class="selector-pane">
+                <h3>Available Fields</h3>
+                <div class="checkbox-group">
+                    <label class="field-item">
+                        <input type="checkbox" class="field-checkbox" value="Id"> Id
+                    </label>
+                    <label class="field-item">
+                        <input type="checkbox" class="field-checkbox" value="Name" checked> Name
+                    </label>
+                    <label class="field-item">
+                        <input type="checkbox" class="field-checkbox" value="Email" checked> Email
+                    </label>
+                    <label class="field-item">
+                        <input type="checkbox" class="field-checkbox" value="CreatedAt"> CreatedAt
+                    </label>
+                </div>
+                <div style="margin-top: 2rem;">
+                    <button class="btn-fetch" id="fetchBtn">Execute Query</button>
+                    <div style="margin-top: 10px; font-size: 0.8rem; color: var(--text-dim);">
+                        Port: <input type="text" id="portInput" value="5032"
+                            style="background: transparent; border: 1px solid rgba(255,255,255,0.2); color: white; width: 60px; padding: 2px 5px; border-radius: 4px;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-pane">
+                <h3>Live OData Preview</h3>
+                <div class="url-preview" id="urlDisplay">
+                    /odata/Customers?$select=Name,Email
+                </div>
+
+                <h3>JSON Response</h3>
+                <div class="data-display" id="dataResults">
+                    <pre>// Click fetch to see the magic...</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animations
+        gsap.to(".container", { opacity: 1, y: 0, duration: 1, ease: "power4.out" });
+
+        const checkboxes = document.querySelectorAll('.field-checkbox');
+        const urlDisplay = document.getElementById('urlDisplay');
+        const fetchBtn = document.getElementById('fetchBtn');
+        const dataResults = document.getElementById('dataResults');
+        const portInput = document.getElementById('portInput');
+
+        function updateURL() {
+            const selectedFields = Array.from(checkboxes)
+                .filter(cb => cb.checked)
+                .map(cb => cb.value);
+
+            let query = "/odata/Customers";
+            if (selectedFields.length > 0) {
+                query += `?$select=${selectedFields.join(',')}`;
+            }
+
+            urlDisplay.innerText = query;
+            return query;
+        }
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', () => {
+                updateURL();
+                gsap.from(urlDisplay, { opacity: 0.5, duration: 0.3 });
+            });
+        });
+
+        fetchBtn.addEventListener('click', async () => {
+            const query = updateURL();
+            const port = portInput.value;
+            const fullURL = `http://localhost:${port}${query}`;
+
+            dataResults.innerHTML = '<pre>Fetching data...</pre>';
+
+            try {
+                const response = await fetch(fullURL);
+                if (!response.ok) throw new Error('API Response Error');
+                const data = await response.json();
+
+                // OData results are usually in the .value property
+                const results = data.value || data;
+                dataResults.innerHTML = `<pre>${JSON.stringify(results, null, 2)}</pre>`;
+
+                gsap.from(dataResults, { scale: 0.98, opacity: 0, duration: 0.5 });
+            } catch (err) {
+                console.error(err);
+                dataResults.innerHTML = `<pre style="color: #ef4444;">Error: API not reachable. \n1. Make sure your .NET API is running. \n2. Check if the port ${port} is correct. \n3. Ensure CORS is enabled in Program.cs.</pre>`;
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -13,4 +13,5 @@ public class CustomersController : ODataController
 
     [EnableQuery(PageSize = 50)]
     public IActionResult Get() => Ok(_db.Customers);
+
 }
